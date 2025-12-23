@@ -155,25 +155,19 @@ Beginner-Friendly Setup (quick start)
 -------------------------------------
 1) **Spin up n8n**  
    - Fastest: n8n Cloud.  
-   - Local: `docker run -it --rm -p 5678:5678 n8nio/n8n` then open http://localhost:5678.
 
 2) **Prepare Google Sheets (your lightweight DB)**  
    - Create tabs with headers:  
      - `Doctor_Schedule`: `doctor_id | date | time_slot | status | appointment_id` (pre-fill a few rows as `AVAILABLE`).  
      - `Appointments`: `appointment_id | patient_name | patient_email | patient_phone | doctor_id | date | time_slot | status | source | created_at`.  
-     - `Audit_Log`: `timestamp | action | appointment_id | details | actor`.  
-     - Optional (later): `Appointment_Errors`, `Pending_Choices`, `Checkins`.
+     - `Audit_Log`: `timestamp | action | appointment_id | details | actor`.
 
 3) **Import the workflow JSON**  
    - In n8n: Import from file → select `workflows/appointment_booking_n8n.json`.
 
 4) **Add credentials**  
    - Google Sheets: connect your Google account (OAuth).  
-   - Email: easiest is the Gmail node with OAuth. If SMTP is required:  
-     - User: your email  
-     - Host: `smtp.gmail.com`  
-     - Port: `465` (SSL) or `587` (STARTTLS)  
-     - Password: Gmail App Password (not your normal password).
+   - Email: easiest is the Gmail node with OAuth.
 
 5) **Wire sheets in nodes**  
    - Open each Google Sheets node (`check slot`, `create appointment`, `update schedule`, `audit log`) and select your spreadsheet + tab names.
@@ -196,12 +190,6 @@ Beginner-Friendly Setup (quick start)
 7) **False branch (slot unavailable)**  
    - IF node checks `status == AVAILABLE`. False path sends a “slot unavailable” email and logs `SLOT_UNAVAILABLE`. Upgrade later to offer alternate slots.
 
-8) **Reminders (optional after happy path)**  
-   - Add a `Wait` node after confirmation (e.g., 2 minutes for demo) → send reminder email/SMS. For production, use Date & Time + Wait for 24h/2h before visit.
-
-9) **No-show checker (optional)**  
-   - Separate workflow with a Cron trigger (e.g., every 15 min).  
-   - For past-due `SCHEDULED` appointments: if no row in `Checkins`, mark `NO_SHOW`, free the slot, notify patient, log `NO_SHOW`.
 
 Why This Project Matters (Product Lens)
 ---------------------------------------
