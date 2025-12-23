@@ -137,8 +137,7 @@ Repository Structure
 │   └── appointment_booking_n8n.json
 ├── docs/
 │   ├── workflow_diagram.png
-│   ├── assumptions.md
-│   └── metrics.md
+│   ├── overview.png 
 ├── README.md
 ```
 

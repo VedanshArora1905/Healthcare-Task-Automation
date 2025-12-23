@@ -1,0 +1,520 @@
+{
+  "name": "Appointment_Main",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appointment",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1344,
+        144
+      ],
+      "id": "190cde03-1ecd-4575-a4f4-85f8b5ad7c19",
+      "name": "Webhook",
+      "webhookId": "33ea0eaf-dd09-4cf9-bdd7-0b6f950bd119"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5db41973-afcb-418c-b871-519535275cbc",
+              "name": "patientName",
+              "value": "={{ $json.patientName || $json.patient_name || $json[\"Patient Name\"] || \"\" }}\n",
+              "type": "string"
+            },
+            {
+              "id": "04bd0b0c-eb84-4e29-a967-ffb5783e0551",
+              "name": "patientEmail",
+              "value": "={{ ($json.patientEmail || $json.patient_email || $json[\"Patient Email\"] || \"\").toString().trim() }}\n",
+              "type": "string"
+            },
+            {
+              "id": "a6d52723-c99a-4791-b929-8932a36363ab",
+              "name": "patientPhone",
+              "value": "={{ $json.patientPhone || $json.patient_phone || \"\" }}\n",
+              "type": "string"
+            },
+            {
+              "id": "9bdcb508-d431-461e-a7b8-3995f6834268",
+              "name": "doctorId",
+              "value": "={{ $json.doctorId || $json.preferred_doctorId || $json[\"Doctor ID\"] || \"\" }}\n",
+              "type": "string"
+            },
+            {
+              "id": "a83352a2-60d2-41c7-8dbd-f9c2b97d75f0",
+              "name": "date",
+              "value": "={{ $json.date || $json.preferred_date || \"\" }}\n",
+              "type": "string"
+            },
+            {
+              "id": "4baf542b-3ede-4b4b-9865-3d6b6fd526a7",
+              "name": "timeSlot",
+              "value": "={{ $json.timeSlot || $json.preferred_time_slot || \"\" }}\n",
+              "type": "string"
+            },
+            {
+              "id": "bb2788d4-d9a4-4f8b-a0fb-2b3da735072f",
+              "name": "source",
+              "value": "={{ $json.source || \"WEB\" }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1136,
+        144
+      ],
+      "id": "9de25bce-ff48-47cb-8f71-566f8a6ce8b1",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "1038d9ce-5045-4f51-8648-bcadc96e85e5",
+              "leftValue": "={{ $json.patientEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "6640c99e-fbff-4481-948e-b576414fc36b",
+              "leftValue": "={{ $json.doctorId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3ededb76-17ee-4a93-bf2a-380de1a9f147",
+              "leftValue": "={{ $json.date }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "507f2c13-9d54-4dbc-8496-f78b8d4b965e",
+              "leftValue": "={{ $json.timeSlot }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -928,
+        144
+      ],
+      "id": "78bce97f-20d0-4ab7-a9fc-71fd818963fa",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0684953c-34b1-4cb0-8a6f-38d2cfdd8784",
+              "leftValue": "={{ $json.patientEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -720,
+        240
+      ],
+      "id": "5093c61a-223b-4ac2-8e7d-8097e597b293",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.patientEmail }}",
+        "subject": "Incomplete Appointment Request",
+        "emailType": "text",
+        "message": "=Hi {{ $json.patientName || \"there\" }}, \n\nWe received your appointment request, but some required information is missing. Please submit the request again with all required details.  \n\nThank you",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -560,
+        80
+      ],
+      "id": "154c0051-baa6-4671-a152-b68867856050",
+      "name": "Send a message",
+      "webhookId": "06130bfe-b9e1-4d72-8dbc-89348379a548",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GeQtaxHtUXJ8Mp6V",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "100d1mX3Yv08BYPWgFBxAaiCV-PSS5pCX77wZ2m9EuZI",
+          "mode": "list",
+          "cachedResultName": "Doctor_Schedule",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/100d1mX3Yv08BYPWgFBxAaiCV-PSS5pCX77wZ2m9EuZI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/100d1mX3Yv08BYPWgFBxAaiCV-PSS5pCX77wZ2m9EuZI/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -720,
+        -112
+      ],
+      "id": "7a8409ae-f370-4b1e-a1a9-07f25c620f41",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Bk8WZMpRRUc32RDk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6b7a6c58-a6ff-443e-8cc1-ed2944371901",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "AVAILABLE",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -512,
+        -112
+      ],
+      "id": "e37ab638-d377-4c82-bf13-680a9f145b30",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "item.json.appointment_id = `APT-${item.json.doctor_id}-${Date.now()}`;\nreturn item;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        -208
+      ],
+      "id": "41be7658-eaf9-4186-992a-278f91d51104",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "100d1mX3Yv08BYPWgFBxAaiCV-PSS5pCX77wZ2m9EuZI",
+          "mode": "list",
+          "cachedResultName": "Doctor_Schedule",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/100d1mX3Yv08BYPWgFBxAaiCV-PSS5pCX77wZ2m9EuZI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/100d1mX3Yv08BYPWgFBxAaiCV-PSS5pCX77wZ2m9EuZI/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "Booked",
+            "appointment_id": "={{ $json.appointment_id }}",
+            "row_number": "={{ $json.row_number }}\n"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "doctor_id",
+              "displayName": "doctor_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "time_slot",
+              "displayName": "time_slot",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "appointment_id",
+              "displayName": "appointment_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -96,
+        -208
+      ],
+      "id": "7e5d7b20-2bf4-47f2-ab49-c77d9a0665af",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Bk8WZMpRRUc32RDk",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $node[\"Webhook\"].json.body.patient_email }}\n",
+        "subject": "Appointment Confirmed",
+        "message": "=Hi {{ $node[\"Edit Fields\"].json.patientName }},\n\nYour appointment has been successfully confirmed.\n\nAppointment ID: {{ $json.appointment_id }}\n\nThank you,\nClinic Team\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        112,
+        -208
+      ],
+      "id": "5126fdc8-1cec-45ed-b3cf-f4657f5b1d38",
+      "name": "Send a message1",
+      "webhookId": "32b25e2a-ecd7-4848-a7b9-dcf3cd755bf7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "GeQtaxHtUXJ8Mp6V",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7cf37182-0235-42ab-9196-0aad5eca0910",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d41de538ad82750d4720987b95819907410ba9c9f1d8a19e01d80a091467a1e7"
+  },
+  "id": "OUJhZvs6brTPvxEL",
+  "tags": []
+}
